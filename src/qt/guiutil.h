@@ -82,6 +82,8 @@ namespace GUIUtil
     bool parseCOINWOWURI(const QUrl &uri, SendCoinsRecipient *out);
     bool parseCOINWOWURI(QString uri, SendCoinsRecipient *out);
     QString formatCOINWOWURI(const SendCoinsRecipient &info);
+    //! Web link https://app.coinwow.ca/pay?to=... (opens the COINWOW app, or the download page)
+    QString formatCOINWOWPayLink(const SendCoinsRecipient &info);
 
     // Returns true if given address+amount meets "dust" definition
     bool isDust(interfaces::Node& node, const QString& address, const CAmount& amount);
