@@ -147,6 +147,29 @@ jobs:
           key: ${{ github.job }}-${{ matrix.job-type }}-ccache-${{ github.run_id }}
           restore-keys: ${{ github.job }}-${{ matrix.job-type }}-ccache-
 
+      - name: "[DIAG] Fuzz diagnostics - pre-run marker"
+        if: matrix.job-type == 'fuzz'
+        shell: bash
+        run: |
+          set +e
+
+          DIAG_DIR="${{ github.workspace }}/ci-fuzz-diagnostics"
+          mkdir -p "$DIAG_DIR"
+
+          touch "$DIAG_DIR/marker-before-ci-script.txt"
+
+          {
+            echo "Horodatage (UTC) : $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo ""
+            echo "TMPDIR=${TMPDIR:-<non défini>}"
+            echo ""
+            echo "--- Variables d'environnement liées aux répertoires temporaires/travail ---"
+            env | grep -iE 'tmp|temp|runner_temp|runner_workspace|github_workspace|datadir|scratch' | sort
+          } > "$DIAG_DIR/env-before-ci-script.txt" 2>&1
+
+          echo "[DIAG] Dossier et marqueur pré-run créés dans $DIAG_DIR"
+          exit 0
+
       - name: CI script
         run: ./ci/test_run_all.sh
         env:
