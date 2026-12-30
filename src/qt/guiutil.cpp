@@ -146,14 +146,32 @@ void AddButtonShortcut(QAbstractButton* button, const QKeySequence& shortcut)
     QObject::connect(new QShortcut(shortcut, button), &QShortcut::activated, [button]() { button->animateClick(); });
 }
 
+//! Payment link shared with the COINWOW mobile apps: https://app.coinwow.ca/pay?to=<address>[&amount=..]
+//! Strict match: https, exactly this host, no port, no credentials, path /pay.
+static bool IsPayLink(const QUrl& uri)
+{
+    return uri.scheme().compare(QLatin1String("https"), Qt::CaseInsensitive) == 0 &&
+           uri.host().compare(QLatin1String("app.coinwow.ca"), Qt::CaseInsensitive) == 0 &&
+           uri.port() == -1 &&
+           uri.userInfo().isEmpty() &&
+           (uri.path() == QLatin1String("/pay") || uri.path() == QLatin1String("/pay/"));
+}
+
 bool parseCOINWOWURI(const QUrl &uri, SendCoinsRecipient *out)
 {
-    // return if URI is not valid or is no coinwow: URI
-    if(!uri.isValid() || uri.scheme() != QString("coinwow"))
+    // return if URI is not valid, or is neither a coinwow: URI nor a https://app.coinwow.ca/pay link
+    if (!uri.isValid()) return false;
+    const bool is_pay_link = IsPayLink(uri);
+    if (!is_pay_link && uri.scheme() != QString("coinwow"))
         return false;
 
     SendCoinsRecipient rv;
-    rv.address = uri.path();
+    if (is_pay_link) {
+        rv.address = QUrlQuery(uri).queryItemValue(QStringLiteral("to"), QUrl::FullyDecoded);
+        if (rv.address.isEmpty()) return false;
+    } else {
+        rv.address = uri.path();
+    }
     // Trim any following forward slash which may have been added by the OS
     if (rv.address.endsWith("/")) {
         rv.address.truncate(rv.address.length() - 1);
@@ -165,6 +183,7 @@ bool parseCOINWOWURI(const QUrl &uri, SendCoinsRecipient *out)
     for (QList<QPair<QString, QString> >::iterator i = items.begin(); i != items.end(); i++)
     {
         bool fShouldReturnFalse = false;
+        if (is_pay_link && i->first == QLatin1String("to")) continue; // the address itself
         if (i->first.startsWith("req-"))
         {
             i->first.remove(0, 4);
@@ -235,6 +254,22 @@ QString formatCOINWOWURI(const SendCoinsRecipient &info)
         paramCount++;
     }
 
+    return ret;
+}
+
+QString formatCOINWOWPayLink(const SendCoinsRecipient &info)
+{
+    QString ret = QStringLiteral("https://app.coinwow.ca/pay?to=%1").arg(info.address);
+
+    if (info.amount) {
+        ret += QString("&amount=%1").arg(COINWOWUnits::format(COINWOWUnit::CW, info.amount, false, COINWOWUnits::SeparatorStyle::NEVER));
+    }
+    if (!info.label.isEmpty()) {
+        ret += QString("&label=%1").arg(QString(QUrl::toPercentEncoding(info.label)));
+    }
+    if (!info.message.isEmpty()) {
+        ret += QString("&message=%1").arg(QString(QUrl::toPercentEncoding(info.message)));
+    }
     return ret;
 }
 
