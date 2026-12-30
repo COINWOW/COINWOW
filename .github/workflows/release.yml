@@ -262,7 +262,7 @@ jobs:
           gh release create "$GITHUB_REF_NAME" out/* \
             --repo "$GITHUB_REPOSITORY" --draft \
             --title "COINWOW Core ${GITHUB_REF_NAME}" \
-            --notes-file doc/coinwow/release-notes-1.0.0.md || \
+            --notes-file "doc/coinwow/release-notes-${GITHUB_REF_NAME#v}.md" || \
           gh release create "$GITHUB_REF_NAME" out/* \
             --repo "$GITHUB_REPOSITORY" --draft \
             --title "COINWOW Core ${GITHUB_REF_NAME}" --notes "Brouillon."
