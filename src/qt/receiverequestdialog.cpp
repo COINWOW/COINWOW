@@ -45,7 +45,7 @@ void ReceiveRequestDialog::setInfo(const SendCoinsRecipient &_info)
 {
     this->info = _info;
     setWindowTitle(tr("Request payment to %1").arg(info.label.isEmpty() ? info.address : info.label));
-    QString uri = GUIUtil::formatCOINWOWURI(info);
+    QString uri = GUIUtil::formatCOINWOWPayLink(info);
 
 #ifdef USE_QRCODE
     if (ui->qr_code->setQR(uri, info.address)) {
@@ -103,7 +103,7 @@ void ReceiveRequestDialog::updateDisplayUnit()
 
 void ReceiveRequestDialog::on_btnCopyURI_clicked()
 {
-    GUIUtil::setClipboard(GUIUtil::formatCOINWOWURI(info));
+    GUIUtil::setClipboard(GUIUtil::formatCOINWOWPayLink(info));
 }
 
 void ReceiveRequestDialog::on_btnCopyAddress_clicked()

@@ -90,4 +90,21 @@ void URITests::uriTests()
     QVERIFY(rv.address == QString("175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W"));
     QVERIFY(rv.amount == 10000000000LL);
     QVERIFY(rv.label == QString("%3F"));
+
+    // Web payment link shared with the COINWOW mobile apps.
+    QVERIFY(GUIUtil::parseCOINWOWURI("https://app.coinwow.ca/pay?to=175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W&amount=1.5&label=Caf%C3%A9", &rv));
+    QVERIFY(rv.address == QString("175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W"));
+    QVERIFY(rv.amount == 150000000LL);
+    QVERIFY(rv.label == QString("Café"));
+
+    QVERIFY(GUIUtil::parseCOINWOWURI("https://app.coinwow.ca/pay?to=175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W", &rv));
+    QVERIFY(rv.amount == 0);
+
+    // Wrong host, wrong scheme, wrong path, missing address, unknown req- parameter: refused.
+    QVERIFY(!GUIUtil::parseCOINWOWURI("https://evil.example/pay?to=175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W", &rv));
+    QVERIFY(!GUIUtil::parseCOINWOWURI("http://app.coinwow.ca/pay?to=175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W", &rv));
+    QVERIFY(!GUIUtil::parseCOINWOWURI("https://app.coinwow.ca/other?to=175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W", &rv));
+    QVERIFY(!GUIUtil::parseCOINWOWURI("https://app.coinwow.ca/pay", &rv));
+    QVERIFY(!GUIUtil::parseCOINWOWURI("https://app.coinwow.ca/pay?to=175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W&req-x=1", &rv));
+    QVERIFY(!GUIUtil::parseCOINWOWURI("https://user@app.coinwow.ca/pay?to=175tWpb8K1S7NmH4Zx6rewF9WQrcZv245W", &rv));
 }

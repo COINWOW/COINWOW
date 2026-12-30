@@ -35,6 +35,11 @@
 
 const int COINWOW_IPC_CONNECT_TIMEOUT = 1000; // milliseconds
 const QString COINWOW_IPC_PREFIX("coinwow:");
+//! https://app.coinwow.ca/pay?to=... links (same payment request as a coinwow: URI)
+static bool IsPayLinkString(const QString& s)
+{
+    return s.startsWith(QLatin1String("https://app.coinwow.ca/pay"), Qt::CaseInsensitive);
+}
 
 //
 // Create a name that is unique for:
@@ -77,7 +82,7 @@ void PaymentServer::ipcParseCommandLine(int argc, char* argv[])
         QString arg(argv[i]);
         if (arg.startsWith("-")) continue;
 
-        if (arg.startsWith(COINWOW_IPC_PREFIX, Qt::CaseInsensitive)) // coinwow: URI
+        if (arg.startsWith(COINWOW_IPC_PREFIX, Qt::CaseInsensitive) || IsPayLinkString(arg)) // coinwow: URI or pay link
         {
             savedPaymentRequests.insert(arg);
         }
@@ -195,7 +200,7 @@ void PaymentServer::handleURIOrFile(const QString& s)
         Q_EMIT message(tr("URI handling"), tr("'coinwow://' is not a valid URI. Use 'coinwow:' instead."),
             CClientUIInterface::MSG_ERROR);
     }
-    else if (s.startsWith(COINWOW_IPC_PREFIX, Qt::CaseInsensitive)) // coinwow: URI
+    else if (s.startsWith(COINWOW_IPC_PREFIX, Qt::CaseInsensitive) || IsPayLinkString(s)) // coinwow: URI or pay link
     {
         QUrlQuery uri((QUrl(s)));
         // normal URI
